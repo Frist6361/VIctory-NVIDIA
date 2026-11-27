@@ -1,3 +1,40 @@
+# VIctory on NVIDIA
+
+A fork of [Belobug/VIctory-Belobug-AMD](https://github.com/Belobug/VIctory-Belobug-AMD)
+and [VIctory](https://github.com/Marvisak/VIctory), focused on running the Xbox Series
+title natively on Windows PCs with NVIDIA GPUs.
+
+## NVIDIA port goal
+
+**A stable 30 fps or more on an NVIDIA GeForce RTX 4060 (8 GB VRAM), Intel
+i5-12490F and 16 GB RAM**, without GPU hangs or required shader skips. The
+renderer must first be correct: a visible prologue and a controllable world,
+working input and saves, then frame-time optimization. DLSS is a later optional
+preset, not a substitute for a working renderer.
+
+This branch must not silently rely on AMD-only assumptions. In particular, it
+accounts for:
+
+- compute shaders written for 64-lane console waves on NVIDIA's 32-lane waves;
+- NVIDIA's one-million shader-visible descriptor heap limit;
+- packed texture formats and formats that NVIDIA cannot create or use as UAVs;
+- GPU timeout and memory pressure on an 8 GB card in a 16 GB system;
+- the title's output size and memory use instead of rendering 4K by default.
+
+## Current status (2026-11-27)
+
+NVIDIA support is under active development. The original AMD tree already has
+wave64 translation, NVIDIA heap-cap handling and packed-format handling. The
+shader and GPU/descriptor suites have passed on the RTX 4060. An `XCL_OUTPUT`
+resolution patch is being used as a reference for lowering the title's render
+size without breaking its presentation.
+
+A real prologue frame has been rendered on the RTX 4060. **The controllable
+world, saves and a stable 30 fps gameplay loop are not yet claimed.** Current
+work is on sustained world loading, memory use and the remaining GPU faults.
+
+The original AMD baseline and its measured results are kept below for reference.
+
 # VIctory on an RX 7900 XTX
 
 A fork of [VIctory](https://github.com/Marvisak/VIctory), a compatibility layer
@@ -76,8 +113,8 @@ model 6.6 and mesh shaders, Rust (the toolchain is pinned), the MSVC build
 tools, and your own dump of the title.
 
 ```powershell
-git clone https://github.com/avatarmanz/VIctory-7900XTX
-cd VIctory-7900XTX
+git clone https://github.com/Frist6361/VIctory-NVIDIA
+cd VIctory-NVIDIA
 copy victory.example.toml victory.toml      # then set your paths, outside this folder
 cargo build --locked --profile diag -p victory --features diagnostics
 scripts\play.ps1 -Exe <path of your copy's executable>
